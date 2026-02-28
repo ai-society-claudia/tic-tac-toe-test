@@ -1,65 +1,143 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect } from 'react';
+import type { CellValue, Player, Winner, Score, GameHistory } from '@/types/game';
+import { checkWinner, checkDraw } from '@/lib/gameLogic';
+import { getScore, saveScore, resetScore, getHistory, addGameToHistory } from '@/lib/storage';
+import Board from '@/components/Board';
+import ScorePanel from '@/components/ScorePanel';
+import PlayerIndicator from '@/components/PlayerIndicator';
+import WinnerBanner from '@/components/WinnerBanner';
+import GameHistoryList from '@/components/GameHistory';
+import Controls from '@/components/Controls';
 
 export default function Home() {
+  const [cells, setCells] = useState<CellValue[]>(Array(9).fill(null));
+  const [currentPlayer, setCurrentPlayer] = useState<Player>('X');
+  const [winner, setWinner] = useState<Winner>(null);
+  const [winningLine, setWinningLine] = useState<number[] | null>(null);
+  const [gameActive, setGameActive] = useState(true);
+  const [score, setScore] = useState<Score>({ player1: 0, player2: 0, draws: 0 });
+  const [history, setHistory] = useState<GameHistory>({ games: [] });
+
+  // Load score and history from localStorage on mount
+  useEffect(() => {
+    setScore(getScore());
+    setHistory(getHistory());
+  }, []);
+
+  const handleCellClick = (index: number) => {
+    if (!gameActive || cells[index] !== null) return;
+
+    const newCells = [...cells];
+    newCells[index] = currentPlayer;
+    setCells(newCells);
+
+    // Check for winner
+    const { winner: gameWinner, winningLine: line } = checkWinner(newCells);
+    
+    if (gameWinner) {
+      setWinner(gameWinner);
+      setWinningLine(line);
+      setGameActive(false);
+      
+      // Update score
+      const newScore = {
+        ...score,
+        player1: gameWinner === 'X' ? score.player1 + 1 : score.player1,
+        player2: gameWinner === 'O' ? score.player2 + 1 : score.player2,
+      };
+      setScore(newScore);
+      saveScore(newScore);
+      
+      // Add to history
+      addGameToHistory(gameWinner);
+      setHistory(getHistory());
+      
+      return;
+    }
+
+    // Check for draw
+    if (checkDraw(newCells)) {
+      setWinner('draw');
+      setGameActive(false);
+      
+      // Update score
+      const newScore = {
+        ...score,
+        draws: score.draws + 1,
+      };
+      setScore(newScore);
+      saveScore(newScore);
+      
+      // Add to history
+      addGameToHistory('draw');
+      setHistory(getHistory());
+      
+      return;
+    }
+
+    // Switch player
+    setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X');
+  };
+
+  const handleRestart = () => {
+    setCells(Array(9).fill(null));
+    setCurrentPlayer('X');
+    setWinner(null);
+    setWinningLine(null);
+    setGameActive(true);
+  };
+
+  const handleNextRound = () => {
+    handleRestart();
+  };
+
+  const handleResetScore = () => {
+    resetScore();
+    setScore({ player1: 0, player2: 0, draws: 0 });
+    setHistory({ games: [] });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gradient-to-br from-algo-black via-algo-black to-synapse/10 py-8 px-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <header className="text-center mb-8">
+          <h1 className="text-5xl font-extrabold text-interface mb-2">
+            Tic Tac Toe
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+          <p className="text-lilac text-lg">by AI Society</p>
+        </header>
+
+        {/* Main Game Area */}
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Left Column - Player Indicator & Controls */}
+          <div className="space-y-6">
+            <PlayerIndicator currentPlayer={currentPlayer} gameActive={gameActive} />
+            <ScorePanel score={score} onReset={handleResetScore} />
+          </div>
+
+          {/* Center Column - Board */}
+          <div className="flex flex-col items-center space-y-6">
+            <Board
+              cells={cells}
+              onCellClick={handleCellClick}
+              winningLine={winningLine}
+              gameActive={gameActive}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Controls onRestart={handleRestart} gameActive={gameActive} />
+          </div>
+
+          {/* Right Column - History */}
+          <div>
+            <GameHistoryList history={history} />
+          </div>
         </div>
-      </main>
+      </div>
+
+      {/* Winner Banner Modal */}
+      <WinnerBanner winner={winner} onNextRound={handleNextRound} />
     </div>
   );
 }

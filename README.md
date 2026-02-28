@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tic Tac Toe by AI Society
 
-## Getting Started
+Juego clásico de Tic Tac Toe (Gato) con diseño minimalista futurista, utilizando la identidad visual de AI Society.
 
-First, run the development server:
+## 🎮 Características
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- ✅ Tablero 3x3 interactivo
+- ✅ 2 jugadores en la misma pantalla (turnos alternados)
+- ✅ Detección automática de ganador y empates
+- ✅ Sistema de puntuación persistente (localStorage)
+- ✅ Historial de últimas 5 partidas
+- ✅ Animaciones suaves (aparición de X/O, línea ganadora)
+- ✅ Diseño responsive (mobile-first)
+- ✅ Colores AI Society (Synapse, Lilac, Algo Black, Interface)
+- ✅ Tipografía Montserrat
+
+## 🚀 Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **TypeScript:** Strict mode
+- **Styling:** Tailwind CSS v4
+- **Font:** Montserrat (Google Fonts via next/font)
+- **Storage:** localStorage API
+
+## 📂 Estructura
+
+```
+tic-tac-toe-test/
+├── app/
+│   ├── layout.tsx          # Root layout con Montserrat
+│   ├── page.tsx            # Página principal del juego
+│   └── globals.css         # Estilos globales + animaciones
+├── components/
+│   ├── Board.tsx           # Tablero 3x3
+│   ├── Cell.tsx            # Celda individual
+│   ├── ScorePanel.tsx      # Panel de puntuación
+│   ├── PlayerIndicator.tsx # Indicador de turno
+│   ├── WinnerBanner.tsx    # Modal de victoria
+│   ├── GameHistory.tsx     # Historial de partidas
+│   └── Controls.tsx        # Botones de control
+├── lib/
+│   ├── gameLogic.ts        # Lógica del juego
+│   └── storage.ts          # Helpers de localStorage
+└── types/
+    └── game.ts             # TypeScript types
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🎨 Paleta de Colores
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Synapse** (#764FF9): Jugador 1 (X), botones primarios
+- **Lilac** (#B19BFC): Jugador 2 (O), acentos secundarios
+- **Algo Black** (#0E0628): Fondo principal, texto
+- **Interface** (#F8F8F8): Cards, texto sobre oscuro
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🏃 Comandos
 
-## Learn More
+```bash
+# Instalar dependencias
+npm install
 
-To learn more about Next.js, take a look at the following resources:
+# Servidor de desarrollo
+npm run dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Build de producción
+npm run build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Servidor de producción
+npm start
+```
 
-## Deploy on Vercel
+## 📝 Cómo Jugar
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. El juego alterna automáticamente entre Jugador 1 (X) y Jugador 2 (O)
+2. Click en una celda vacía para colocar tu símbolo
+3. Gana el primer jugador que logre 3 en línea (horizontal, vertical o diagonal)
+4. La puntuación se guarda automáticamente en tu navegador
+5. Usa "Reiniciar Partida" para comenzar una nueva ronda
+6. Usa "Resetear Puntuación" para limpiar el historial completo
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🚢 Deploy
+
+Este proyecto está listo para deployarse en Vercel:
+
+```bash
+vercel
+```
+
+O conecta el repositorio directamente en [vercel.com](https://vercel.com)
+
+---
+
+**Construido con 💻 por Dev | Diseñado por Arq | AI Society**
